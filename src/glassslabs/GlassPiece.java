@@ -3,6 +3,7 @@ package glassslabs;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
@@ -19,12 +20,13 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Shared behaviour of glass slabs and stairs.
+ * Shared behaviour of glass slabs, stairs and steps.
  *
  * <p>Deliberately not vanilla SlabBlock or StairBlock classes: Clutter No More and Vertical Slab Compat
  * generate their own vertical slabs and steps for every one of those, without connected textures.
@@ -55,6 +57,13 @@ public abstract class GlassPiece extends Block implements SimpleWaterloggedBlock
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(WATERLOGGED);
+    }
+
+    /** How far into the block the click is, from 0 at the near side to 1 at the far side, looking along a direction. */
+    protected static double clickDepth(BlockPlaceContext context, Direction along) {
+        Vec3 click = context.getClickLocation().subtract(Vec3.atLowerCornerOf(context.getClickedPos()));
+        double value = click.get(along.getAxis());
+        return along.getAxisDirection() == Direction.AxisDirection.POSITIVE ? value : 1.0 - value;
     }
 
     // --- Rendering ---

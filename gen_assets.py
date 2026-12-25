@@ -31,6 +31,12 @@ def stairs(facing, top, shape):
     return step | half("up" if top else "down")
 
 
+def step(facing, kind):
+    bottom, top = half("down") & half(facing), half("up") & half(facing)
+    opposite = half("down") & half(TURN[TURN.index(facing) - 2])
+    return {"bottom": bottom, "top": top, "double": top | opposite}[kind]
+
+
 # For each face: the world axes along the texture's u and v, and whether each runs backwards.
 UV = {"north": (0, True, 1, True), "south": (0, False, 1, True), "west": (2, False, 1, True),
       "east": (2, True, 1, True), "up": (0, False, 2, False), "down": (0, False, 2, True)}
@@ -96,11 +102,12 @@ def template(shape):
 
 STAIRS = {f"facing={f},half={h},shape={s}": stairs(f, h == "top", s) for f in TURN for h in ("bottom", "top")
           for s in ("straight", "inner_left", "inner_right", "outer_left", "outer_right")}
-SHAPES = sorted({half(side) for side in AXIS} | set(STAIRS.values()))
+STEPS = {f"facing={f},type={t}": step(f, t) for f in TURN for t in ("bottom", "top", "double")}
+SHAPES = sorted({half(side) for side in AXIS} | set(STAIRS.values()) | set(STEPS.values()))
 for shape in SHAPES:
     write(f"assets/glassslabs/models/block/template/{shape}.json", template(shape))
 
-# Item poses: vertical slabs as in Clutter No More, stairs as in vanilla.
+# Item poses: vertical slabs and steps as in Clutter No More, stairs as in vanilla.
 VERTICAL_POSE = {
     "firstperson_righthand": {"rotation": [0, -45, 0], "scale": [0.4, 0.4, 0.4]},
     "firstperson_lefthand": {"rotation": [0, -45, 0], "scale": [0.4, 0.4, 0.4]},
@@ -112,13 +119,15 @@ STAIRS_POSE = {
 
 lang, shape_map, ids = {}, {}, []
 for glass in GLASS:
-    slab, vertical, stair = f"{glass}_slab", f"vertical_{glass}_slab", f"{glass}_stairs"
-    ids += [f"glassslabs:{slab}", f"glassslabs:{vertical}", f"glassslabs:{stair}"]
+    slab, vertical, stair, quarter = f"{glass}_slab", f"vertical_{glass}_slab", f"{glass}_stairs", f"{glass}_step"
+    pieces = [f"glassslabs:{piece}" for piece in (slab, vertical, stair, quarter)]
+    ids += pieces
     title = " ".join(w.capitalize() for w in glass.split("_"))
     lang[f"block.glassslabs.{slab}"] = f"{title} Slab"
     lang[f"block.glassslabs.{vertical}"] = f"Vertical {title} Slab"
     lang[f"block.glassslabs.{stair}"] = f"{title} Stairs"
-    shape_map[f"minecraft:{glass}"] = [f"glassslabs:{slab}", f"glassslabs:{vertical}", f"glassslabs:{stair}"]
+    lang[f"block.glassslabs.{quarter}"] = f"{title} Step"
+    shape_map[f"minecraft:{glass}"] = pieces
 
     render = "minecraft:cutout" if glass == "glass" else "minecraft:translucent"
     model = lambda part: f"glassslabs:block/{glass}_{part}"
@@ -138,10 +147,13 @@ for glass in GLASS:
     write(f"assets/glassslabs/blockstates/{stair}.json", {"variants": {k: {"model": model(p)} for k, p in STAIRS.items()}})
     write(f"assets/glassslabs/models/item/{stair}.json",
           {"parent": model(stairs("east", False, "straight")), "display": STAIRS_POSE})
+    write(f"assets/glassslabs/blockstates/{quarter}.json", {"variants": {k: {"model": model(p)} for k, p in STEPS.items()}})
+    write(f"assets/glassslabs/models/item/{quarter}.json", {"parent": model(step("north", "bottom")), "display": VERTICAL_POSE})
 
     silk = {"condition": "minecraft:match_tool", "predicate": {"predicates": {"minecraft:enchantments": [
         {"enchantments": "minecraft:silk_touch", "levels": {"min": 1}}]}}}
-    for block, double in ((slab, {"type": "double"}), (vertical, {"double": "true"}), (stair, None)):
+    for block, double in ((slab, {"type": "double"}), (vertical, {"double": "true"}), (stair, None),
+                          (quarter, {"type": "double"})):
         write(f"data/glassslabs/loot_table/blocks/{block}.json", {"type": "minecraft:block", "pools": [{
             "rolls": 1,
             "conditions": [{"condition": "minecraft:survives_explosion"} if glass == "tinted_glass" else silk],
@@ -163,14 +175,19 @@ for glass in GLASS:
     write(f"data/glassslabs/recipe/{stair}.json", {"type": "minecraft:crafting_shaped", "category": "building",
           "pattern": ["#  ", "## ", "###"], "key": {"#": {"item": f"minecraft:{glass}"}},
           "result": {"id": f"glassslabs:{stair}", "count": 4}})
+    write(f"data/glassslabs/recipe/{quarter}.json", {"type": "minecraft:crafting_shaped", "category": "building",
+          "pattern": ["###"], "key": {"#": {"item": f"glassslabs:{slab}"}},
+          "result": {"id": f"glassslabs:{quarter}", "count": 6}})
 
 write("assets/glassslabs/lang/en_us.json", lang)
 write("data/glassslabs/shape_map/glassslabs.json", {"priority": 600, "add": shape_map})
 vertical_slabs = [i for i in ids if ":vertical_" in i]
 stair_ids = [i for i in ids if i.endswith("_stairs")]
-slabs = [i for i in ids if i not in vertical_slabs and i not in stair_ids]
+steps = [i for i in ids if i.endswith("_step")]
+slabs = [i for i in ids if i not in vertical_slabs + stair_ids + steps]
 write("data/minecraft/tags/block/impermeable.json", {"values": ids})
 for kind in ("block", "item"):
     write(f"data/minecraft/tags/{kind}/slabs.json", {"values": slabs})
     write(f"data/minecraft/tags/{kind}/stairs.json", {"values": stair_ids})
     write(f"data/clutternomore/tags/{kind}/vertical_slabs.json", {"values": vertical_slabs})
+    write(f"data/clutternomore/tags/{kind}/steps.json", {"values": steps})

@@ -13,7 +13,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.ModList;
 
 /** Upright glass slab on one side of the block, or double. Placement follows Clutter No More's vertical slabs. */
@@ -68,21 +67,14 @@ public final class VerticalGlassSlab extends GlassPiece {
 
         Direction look = context.getHorizontalDirection();
         return defaultBlockState()
-                .setValue(FACING, depth(context, look) < 0.5 ? look.getOpposite() : look)
+                .setValue(FACING, clickDepth(context, look) < 0.5 ? look.getOpposite() : look)
                 .setValue(WATERLOGGED, context.getLevel().getFluidState(pos).getType() == Fluids.WATER);
     }
 
     @Override
     protected boolean canBeReplaced(BlockState state, BlockPlaceContext context) {
         if (state.getValue(DOUBLE) || !context.getItemInHand().is(asItem())) return false;
-        return !context.replacingClickedOnBlock() || depth(context, state.getValue(FACING)) <= 0.5;
-    }
-
-    /** How far into the block the click is, from 0 at the near side to 1 at the far side, looking along a direction. */
-    private static double depth(BlockPlaceContext context, Direction along) {
-        Vec3 click = context.getClickLocation().subtract(Vec3.atLowerCornerOf(context.getClickedPos()));
-        double value = click.get(along.getAxis());
-        return along.getAxisDirection() == Direction.AxisDirection.POSITIVE ? value : 1.0 - value;
+        return !context.replacingClickedOnBlock() || clickDepth(context, state.getValue(FACING)) <= 0.5;
     }
 
     @Override

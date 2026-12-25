@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds glassslabs-1.1.0.jar into ../mods, or into the folder given as argument 1. Run from Git Bash.
+# Builds glassslabs-1.2.0.jar into ../mods, or into the folder given as argument 1. Run from Git Bash.
 set -e
 J="/c/Program Files/Eclipse Adoptium/jdk-21.0.11.10-hotspot/bin"
 L="$APPDATA/PrismLauncher/libraries"
@@ -17,7 +17,7 @@ mkdir -p "$TMP/pkg"
 "$J/javac" -nowarn -proc:none --release 21 -cp "$CP" -d "$TMP/pkg" $(find src -name "*.java")
 cp -r res/. "$TMP/pkg/"
 python -I gen_assets.py "$TMP/pkg"
-printf 'Manifest-Version: 1.0\nImplementation-Title: glassslabs\nImplementation-Version: 1.1.0\n' > "$TMP/manifest.txt"
-(cd "$TMP/pkg" && "$J/jar" --create --file "$OUT/glassslabs-1.1.0.jar" --manifest "$TMP/manifest.txt" .)
+printf 'Manifest-Version: 1.0\nImplementation-Title: glassslabs\nImplementation-Version: 1.2.0\n' > "$TMP/manifest.txt"
+(cd "$TMP/pkg" && "$J/jar" --create --file "$OUT/glassslabs-1.2.0.jar" --manifest "$TMP/manifest.txt" .)
 rm -rf "$TMP"
-echo "Built $OUT/glassslabs-1.1.0.jar"
+echo "Built $OUT/glassslabs-1.2.0.jar"

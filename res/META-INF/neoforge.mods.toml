@@ -4,9 +4,9 @@ license = "MIT"
 
 [[mods]]
 modId = "glassslabs"
-version = "1.1.0"
+version = "1.2.0"
 displayName = "Glass Slabs and Stairs"
-description = '''Horizontal slabs, vertical slabs and stairs for every vanilla glass block. Textures connect
+description = '''Horizontal slabs, vertical slabs, stairs and steps for every vanilla glass block. Textures connect
 through Continuity, and Clutter No More lists them as shapes of the glass block.'''
 
 [[mixins]]

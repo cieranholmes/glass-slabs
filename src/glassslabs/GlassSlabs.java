@@ -41,6 +41,7 @@ public final class GlassSlabs {
             register(name + "_slab", name, HorizontalGlassSlab::new);
             register("vertical_" + name + "_slab", name, VerticalGlassSlab::new);
             register(name + "_stairs", name, GlassStairs::new);
+            register(name + "_step", name, GlassStep::new);
         }
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
