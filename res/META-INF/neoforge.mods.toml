@@ -1,0 +1,41 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "glassslabs"
+version = "1.1.0"
+displayName = "Glass Slabs and Stairs"
+description = '''Horizontal slabs, vertical slabs and stairs for every vanilla glass block. Textures connect
+through Continuity, and Clutter No More lists them as shapes of the glass block.'''
+
+[[mixins]]
+config = "glassslabs.mixins.json"
+
+[[dependencies.glassslabs]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.glassslabs]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.glassslabs]]
+modId = "clutternomore"
+type = "optional"
+versionRange = "[3,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.glassslabs]]
+modId = "continuity"
+type = "optional"
+versionRange = "[3,)"
+ordering = "NONE"
+side = "CLIENT"
